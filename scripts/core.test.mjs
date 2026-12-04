@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {state,safeUrl,daysLeft} from '../site/core.js';
+import {validate} from './validate.mjs';
+const data=JSON.parse(await readFile(new URL('../site/data/opportunities.json',import.meta.url),'utf8'));
+test('published data contains only approved public fields',()=>assert.ok(validate(data)>0));
+test('private history and malformed duplicate records cannot be published',()=>{for(const extra of [{notes:'private'},{stage:'Applied'},{cvFit:'personal'}]){const d=structuredClone(data);Object.assign(d.opportunities[0],extra);assert.throws(()=>validate(d));}const d=structuredClone(data);d.opportunities.push(d.opportunities[0]);assert.throws(()=>validate(d));});
+test('deadline expiry, verification, exclusion and priority dates remain distinct',()=>{assert.equal(state({sourceStatus:'Listed',deadline:'2026-12-01'},'2026-12-04'),'closed');assert.equal(state({sourceStatus:'Listed',deadline:'2026-12-04'},'2026-12-04'),'listed');assert.equal(state({sourceStatus:'Needs verification',deadline:null},'2026-12-04'),'verify');assert.equal(state({sourceStatus:'Excluded',deadline:null},'2026-12-04'),'excluded');assert.equal(state({sourceStatus:'Listed, priority date passed',deadline:'2026-11-01',deadlineNotes:'priority deadline'},'2026-12-04'),'verify');});
+test('source URLs reject unsafe schemes and strip email tracking',()=>{assert.equal(safeUrl('javascript:alert(1)'),'');assert.equal(safeUrl('https://example.com/jobs/1?utm_source=mail&token=private&id=4'),'https://example.com/jobs/1?id=4');assert.equal(safeUrl('https://mail.google.com/mail/u/0/#inbox'),'');});
+test('unconfirmed Rwanda remote eligibility is rejected',()=>{const d=structuredClone(data);Object.assign(d.opportunities[0],{workType:'Remote',location:'US only'});assert.throws(()=>validate(d));});
+test('deadline interval handles year boundaries and unspecified dates',()=>{assert.equal(daysLeft('2027-01-01','2026-12-31'),1);assert.equal(daysLeft(null),null);});
