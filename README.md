@@ -8,7 +8,7 @@ https://guygael-karekezi.github.io/application-tracker/
 
 ## How automatic updates work
 
-The existing ChatGPT **Refresh Application Tracker** automation performs opportunity discovery every two weeks, updates the private Google Sheet and then publishes a sanitized snapshot to `site/data/opportunities.json` in this repository. A push to `main` validates the snapshot and deploys the website through GitHub Actions. The search does not run inside GitHub Actions and requires the connected ChatGPT automation and accounts to remain available. Failures should be reported by the automation; the site keeps its previous snapshot and shows source check dates so stale data is visible.
+The existing ChatGPT **Refresh Application Tracker** automation performs opportunity discovery weekly, updates the private Google Sheet and then publishes a sanitized snapshot to `site/data/opportunities.json` in this repository. A push to `main` validates the snapshot and deploys the website through GitHub Actions. The search does not run inside GitHub Actions and requires the connected ChatGPT automation and accounts to remain available. Failures should be reported by the automation; the site keeps its previous snapshot and shows source check dates so stale data is visible.
 
 The website's **Check updates** button reloads published data. It does not launch a new search or read Gmail, LinkedIn Premium or a private Sheet. Public LinkedIn sources and relevant job-alert emails are handled by the existing automation; sign-in walls remain coverage gaps. The initial snapshot retains the previous source verification dates, rather than presenting old checks as new research.
 
